@@ -1,16 +1,12 @@
-
-import api from "./api";
+import api, { getCsrfToken } from "./api";
 
 const authService = {
-
     getCsrfToken: async () => {
-        const response = await api.get("auth/csrf/");
-        return response.data;
+        return await getCsrfToken();
     },
 
-
     login: async (username, password) => {
-        await authService.getCsrfToken();
+        await getCsrfToken();
 
         const response = await api.post("auth/login/", {
             username,
@@ -20,9 +16,8 @@ const authService = {
         return response.data;
     },
 
-
     register: async (customerData) => {
-        await authService.getCsrfToken();
+        await getCsrfToken();
 
         const response = await api.post(
             "auth/register/",
@@ -32,16 +27,13 @@ const authService = {
         return response.data;
     },
 
-
     logout: async () => {
         const response = await api.post("auth/logout/");
         return response.data;
     },
 
-
     getCurrentUser: async () => {
-        const response = await api.get("auth/me/");
-        return response.data;
+        return (await api.get("auth/me/")).data;
     },
 };
 

@@ -9,16 +9,23 @@ const api = axios.create({
     },
 });
 
+let csrfToken = null;
 
-api.interceptors.request.use((config) => {
-    const csrfToken = document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("csrftoken="))
-        ?.split("=")[1];
+export const getCsrfToken = async () => {
+    const response = await api.get("auth/csrf/");
+    csrfToken = response.data.csrfToken;
+    return csrfToken;
+};
 
-    if (csrfToken) {
-        config.headers["X-CSRFToken"] =
-            decodeURIComponent(csrfToken);
+api.interceptors.request.use(async (config) => {
+    const method = (config.method || "get").toLowerCase();
+
+    if (["post", "put", "patch", "delete"].includes(method)) {
+        if (!csrfToken) {
+            await getCsrfToken();
+        }
+
+        config.headers["X-CSRFToken"] = csrfToken;
     }
 
     return config;
