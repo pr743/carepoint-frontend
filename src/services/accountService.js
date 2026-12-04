@@ -20,6 +20,17 @@ const accountService = {
             (account) => account.role === "SUPPORT"
         );
     },
+
+
+
+    createSupportStaff: async (staffData) => {
+        const response = await api.post(
+            "admin/support/create/",
+            staffData
+        );
+
+        return response.data;
+    },
 };
 
 export default accountService;
